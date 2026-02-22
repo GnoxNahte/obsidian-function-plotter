@@ -1,15 +1,15 @@
 import {Editor, MarkdownView, Plugin} from 'obsidian';
 import {DEFAULT_SETTINGS, FunctionPlotterSettings, FunctionPlotterSettingsTab} from "./settings";
 import { FunctionPlotterModal } from "./modal"
+import { loadGraph } from 'plotter';
 // Remember to rename these classes and interfaces!
 
-export default class FunctionPlotter extends Plugin {
+export default class FunctionPlotterPlugin extends Plugin {
 	settings: FunctionPlotterSettings;
 
 	async onload() {
 		await this.loadSettings();
 
-		// This adds a simple command that can be triggered anywhere
 		this.addCommand({
 			id: 'plot-graph',
 			name: 'Plot graph',
@@ -17,7 +17,12 @@ export default class FunctionPlotter extends Plugin {
 				new FunctionPlotterModal(this.app).open();
 			}
 		});
-		// This adds an editor command that can perform some operation on the current editor instance
+
+		this.registerMarkdownCodeBlockProcessor(
+			this.settings.codeblockKeyword, 
+			(src, el, ctx) => loadGraph(this, src, el, ctx)
+		);
+
 		this.addCommand({
 			id: 'replace-selected',
 			name: 'Replace selected content',

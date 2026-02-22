@@ -1,12 +1,12 @@
-import {App, PluginSettingTab, Setting} from "obsidian";
+import {App, PluginSettingTab, Setting, SettingGroup} from "obsidian";
 import MyPlugin from "./main";
 
 export interface FunctionPlotterSettings {
-	mySetting: string;
+	codeblockKeyword: string;
 }
 
 export const DEFAULT_SETTINGS: FunctionPlotterSettings = {
-	mySetting: 'default'
+	codeblockKeyword: 'function-plotter'
 }
 
 export class FunctionPlotterSettingsTab extends PluginSettingTab {
@@ -19,18 +19,22 @@ export class FunctionPlotterSettingsTab extends PluginSettingTab {
 
 	display(): void {
 		const {containerEl} = this;
+        const settings = this.plugin.settings;
 
 		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc('It\'s a secret')
-			.addText(text => text
-				.setPlaceholder('Enter your secret')
-				.setValue(this.plugin.settings.mySetting)
-				.onChange(async (value) => {
-					this.plugin.settings.mySetting = value;
-					await this.plugin.saveSettings();
-				}));
+		
+		const generalGroup = new SettingGroup(containerEl);
+		generalGroup.addSetting((setting: Setting) => {
+			setting
+                .setName("Codeblock keyword")
+                .addText(text => text
+                    .setValue(settings.codeblockKeyword)
+                    .setPlaceholder(DEFAULT_SETTINGS.codeblockKeyword)
+                    .onChange(async (value) => {
+                        settings.codeblockKeyword = value.trim();
+                        await this.plugin.saveSettings();
+                    })
+                )
+		})
 	}
 }
